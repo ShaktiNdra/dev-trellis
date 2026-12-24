@@ -1,0 +1,78 @@
+import {
+    MessageSquare,
+    FolderGit2,
+    Users,
+    LogOut,
+} from "lucide-react";
+
+import { signOut } from "next-auth/react";
+
+import { TbNetwork } from "react-icons/tb";
+import { Navigation } from "@/types";
+
+
+const navigation = [
+    { name: "Messages", icon: MessageSquare },
+    { name: "Projects", icon: FolderGit2 },
+    { name: "College", icon: Users },
+] as const;
+
+interface Props {
+    activeNav: Navigation;
+    onNavigate: (name: Navigation) => void;
+}
+
+export default function NavigationRail({
+    activeNav,
+    onNavigate,
+}: Props) {
+    return (
+        <aside className="hidden md:flex w-16 shrink-0 flex-col items-center border-r border-border bg-surface py-5">
+
+            <div className="mb-8 flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                <TbNetwork size={26} />
+            </div>
+
+            <div className="flex w-full flex-col items-center gap-3">
+
+                {navigation.map(({ name, icon: Icon }) => (
+                    <button
+                        key={name}
+                        title={name}
+                        aria-label={name}
+                        onClick={() => onNavigate(name)}
+                        className={`flex size-11 items-center justify-center rounded-xl transition-colors
+                            ${activeNav === name
+                                ? "bg-primary-soft text-primary"
+                                : "text-muted hover:bg-surface-hover hover:text-foreground"
+                            }`}
+                    >
+                        <Icon size={21} />
+                    </button>
+                ))}
+
+            </div>
+
+            <div className="mt-auto flex flex-col items-center gap-5">
+
+                <button
+                    title="Logout"
+                    aria-label="Logout"
+                    onClick={() => signOut({ redirectTo: "/login" })}
+                    className="text-muted transition-colors hover:text-red-500"
+                >
+                    <LogOut size={22} />
+                </button>
+
+                <button
+                    aria-label="My profile"
+                    className="flex size-10 items-center justify-center rounded-full border border-primary/20 bg-primary-soft text-sm font-semibold text-primary"
+                >
+                    ME
+                </button>
+
+            </div>
+
+        </aside>
+    );
+}
