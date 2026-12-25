@@ -4,14 +4,25 @@ import { ArrowRight, Users, GitPullRequest, MessageSquare, Sparkles, } from "luc
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { FaGithub } from "react-icons/fa";
+import { Suspense } from "react";
 
-export default async function Home() {
+
+export default function Home() {
+    return (
+        <Suspense fallback={<p>Loading...</p>}>
+            <HomeContent />
+        </Suspense>
+    );
+}
+
+async function HomeContent() {
 
    const session = await auth();
 
     if (session?.user?.id) {
         redirect("/dashboard");
     }
+
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
