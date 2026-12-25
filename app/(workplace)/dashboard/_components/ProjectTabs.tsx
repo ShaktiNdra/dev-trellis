@@ -1,14 +1,11 @@
-import { MessageSquare, ListTodo, Users, FileText } from "lucide-react";
+import { MessageSquare, ListTodo, Users } from "lucide-react";
 
-import { FaGithub } from "react-icons/fa";
 import { ProjectTab } from "@/types";
 
 const tabs = [
     { name: "Chat", icon: MessageSquare },
     { name: "Tasks", icon: ListTodo },
-    { name: "GitHub", icon: FaGithub },
     { name: "Members", icon: Users },
-    { name: "Files", icon: FileText },
 ] as const;
 
 interface Props {

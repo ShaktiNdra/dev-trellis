@@ -1,7 +1,7 @@
 import { MessageSquare, FolderGit2, Users, LogOut, } from "lucide-react";
 import { signOut } from "next-auth/react";
-import { TbNetwork } from "react-icons/tb";
 import { Navigation } from "@/types";
+import Image from "next/image";
 
 
 const navigation = [
@@ -21,11 +21,16 @@ export default function NavigationRail({
 }: Props) {
     return (
         <aside className="hidden md:flex w-16 shrink-0 flex-col items-center border-r border-border bg-surface py-5">
-
-            <div className="mb-8 flex size-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                <TbNetwork size={26} />
-            </div>
-
+<div className="mb-8 flex size-12 items-center justify-center overflow-hidden rounded-xl bg-primary-soft">
+    <Image
+        src="/logo.png"
+        alt="Dev Trellis Logo"
+        width={48}
+        height={48}
+        className="object-contain"
+        priority
+    />
+</div>
             <div className="flex w-full flex-col items-center gap-3">
 
                 {navigation.map(({ name, icon: Icon }) => (

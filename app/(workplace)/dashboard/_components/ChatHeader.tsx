@@ -1,7 +1,8 @@
 "use client";
 
 import { Search, PanelRight, MoreVertical, ArrowLeft, UserPlus } from "lucide-react";
-import type { Project, Developer } from "@/types";
+import type {  Developer } from "@/types";
+import { Project } from "@/types/project";
 import { useState } from "react";
 import AddMemberModal from "./AddMemberModal";
 
