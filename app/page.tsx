@@ -1,16 +1,18 @@
 
 import Link from "next/link";
-import {
-  ArrowRight,
-  Users,
-  GitPullRequest,
-  MessageSquare,
-  Sparkles,
-} from "lucide-react";
-
+import { ArrowRight, Users, GitPullRequest, MessageSquare, Sparkles, } from "lucide-react";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import { FaGithub } from "react-icons/fa";
 
-export default function Home() {
+export default async function Home() {
+
+   const session = await auth();
+
+    if (session?.user?.id) {
+        redirect("/dashboard");
+    }
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
 
@@ -81,37 +83,24 @@ export default function Home() {
         />
 
         {/* Amber Glow */}
-        <div
-          className="absolute top-1/2 left-1/2
-          -translate-x-1/2 -translate-y-1/2
-          w-125 h-87.5
-          bg-primary/8 blur-[140px]
-          rounded-full pointer-events-none"
-        />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-87.5 bg-primary/8 blur-[140px] rounded-full pointer-events-none" />
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-5xl mx-auto px-6 py-28 text-center">
 
           {/* Introduction */}
           <div className="inline-flex items-center gap-2 px-4 py-2 mb-8 rounded-full border border-primary/20 bg-primary/5">
-
             <Sparkles size={14} className="text-primary" />
-
             <span className="text-xs font-medium text-primary">
               Built for developers, by developers
             </span>
-
           </div>
-
           {/* Heading */}
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.15]">
-
             Great ideas deserve
-
             <span className="block text-primary">
               great collaboration.
             </span>
-
           </h1>
 
           {/* Description */}

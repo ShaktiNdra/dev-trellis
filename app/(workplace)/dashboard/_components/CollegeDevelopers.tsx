@@ -11,11 +11,7 @@ interface Props {
     onSelect: (id: string) => void;
 }
 
-export default function CollegeDevelopers({
-    developers,
-    selectedId,
-    onSelect,
-}: Props) {
+export default function CollegeDevelopers({developers, selectedId, onSelect, }: Props) {
     return (
         <section>
 
@@ -24,11 +20,9 @@ export default function CollegeDevelopers({
                 <div className="flex items-center gap-2 text-muted">
 
                     <GraduationCap size={15} />
-
                     <h2 className="text-[11px] font-semibold tracking-widest">
                         MY COLLEGE
                     </h2>
-
                 </div>
 
                 <span className="text-xs text-primary">

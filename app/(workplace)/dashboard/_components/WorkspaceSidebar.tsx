@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { Plus, Search } from "lucide-react";
 
-import ProjectList from "./ProjectList";
 import CollegeDevelopers from "./CollegeDevelopers";
 import CreateProjectModal from "./CreateProjectModal";
-
-import { Project, Developer, Filter } from "@/types";
+import { Developer, Filter } from "@/types";
+import { Project } from "@/types/project";
+import ProjectModule from "./ProjectModule";
 
 interface Props {
     name: string | null;
@@ -110,7 +110,7 @@ export default function WorkspaceSidebar({
                 <div className="flex-1 overflow-y-auto px-3 pb-5">
 
                     {filter !== "College" && (
-                        <ProjectList
+                        <ProjectModule
                             projects={projects}
                             selectedId={selectedId}
                             onSelect={onSelect}

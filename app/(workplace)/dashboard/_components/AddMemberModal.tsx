@@ -1,12 +1,6 @@
 "use client";
 
-import {
-    X,
-    UserPlus,
-    Search,
-    Check,
-    Loader2
-} from "lucide-react";
+import {X, UserPlus, Search, Check, Loader2 } from "lucide-react";
 
 import { useState } from "react";
 import type { Developer } from "@/types";

@@ -1,9 +1,4 @@
-import {
-    MessageSquare,
-    ListTodo,
-    Users,
-    FileText
-} from "lucide-react";
+import { MessageSquare, ListTodo, Users, FileText } from "lucide-react";
 
 import { FaGithub } from "react-icons/fa";
 import { ProjectTab } from "@/types";

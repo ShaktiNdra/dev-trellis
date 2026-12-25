@@ -52,6 +52,11 @@ export default function DeveloperProfile({
                 Messaging begins when the request is accepted.
             </p>
 
+            <p className="mt-3 text-xs text-orange-400">
+                This module will be implemented later.
+            </p>
+
+
         </div>
     );
 }

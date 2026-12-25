@@ -1,11 +1,11 @@
-export interface Project {
-    id: string;
-    name: string;
-    description: string | null;
-    repoLink: string | null;
-    createdBy: string;
-    createdAt: Date;
-}
+// export interface Project {
+//     id: string;
+//     name: string;
+//     description: string | null;
+//     repoLink: string | null;
+//     createdBy: string;
+//     createdAt: Date;
+// }
 
 export interface Developer {
     id: string;

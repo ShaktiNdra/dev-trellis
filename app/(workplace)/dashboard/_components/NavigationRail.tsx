@@ -1,12 +1,5 @@
-import {
-    MessageSquare,
-    FolderGit2,
-    Users,
-    LogOut,
-} from "lucide-react";
-
+import { MessageSquare, FolderGit2, Users, LogOut, } from "lucide-react";
 import { signOut } from "next-auth/react";
-
 import { TbNetwork } from "react-icons/tb";
 import { Navigation } from "@/types";
 

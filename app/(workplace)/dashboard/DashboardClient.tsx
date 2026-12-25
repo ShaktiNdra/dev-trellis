@@ -9,7 +9,6 @@ import ProjectTabs from "./_components/ProjectTabs";
 import ChatMessages from "./_components/ChatMessages";
 import MessageInput from "./_components/MessageInput";
 import DeveloperProfile from "./_components/DeveloperProfile";
-import ProjectModule from "./_components/ProjectModule";
 import ProjectMembers from "./_components/ProjectMembers";
 import ProjectTasks from "./_components/ProjectTasks";
 
@@ -546,7 +545,7 @@ export default function DashboardClient({
 
                         {/* ================= OTHER TABS ================= */}
 
-                        {activeTab !== "Chat" &&
+                        {/* {activeTab !== "Chat" &&
                             activeTab !== "Members" &&
                             activeTab !== "Tasks" && (
 
@@ -555,7 +554,7 @@ export default function DashboardClient({
                                     activeTab={activeTab}
                                 />
 
-                            )}
+                            )} */}
 
                     </>
 
