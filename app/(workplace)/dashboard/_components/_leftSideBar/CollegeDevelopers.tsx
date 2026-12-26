@@ -1,9 +1,7 @@
-import {
-    GraduationCap,
-    MessageSquare
-} from "lucide-react";
-
+import { GraduationCap, MessageSquare } from "lucide-react";
 import type { Developer } from "@/types";
+import DeveloperAvatar from "./DeveoperAvastar";
+
 
 interface Props {
     developers: Developer[];
@@ -44,9 +42,16 @@ export default function CollegeDevelopers({developers, selectedId, onSelect, }: 
                             }`}
                     >
 
-                        <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface-hover text-sm font-semibold text-primary">
+                        {/* <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface-hover text-sm font-semibold text-primary">
                             {developer.initials}
-                        </div>
+                        </div> */}
+
+                        <DeveloperAvatar
+                            developerId={developer.id}
+                            name={developer.name}
+                            image={developer.image}
+                            size={40}
+                        />
 
                         <div className="min-w-0 flex-1">
 

@@ -12,6 +12,7 @@ export interface Developer {
     name: string;
     initials: string;
     role: string;
+    image:string | null;
 }
 
 export interface Message {

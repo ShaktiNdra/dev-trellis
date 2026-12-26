@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus, Search } from "lucide-react";
 
-import CollegeDevelopers from "./CollegeDevelopers";
+import CollegeDevelopers from "./CollegeDevelopers"; 
 import CreateProjectModal from "./CreateProjectModal";
 import { Developer, Filter } from "@/types";
 import { Project } from "@/types/project";
@@ -22,17 +22,7 @@ interface Props {
     onSelect: (id: string) => void;
 }
 
-export default function WorkspaceSidebar({
-    name,
-    projects,
-    developers,
-    filter,
-    search,
-    selectedId,
-    mobileChat,
-    onSearchChange,
-    onSelect,
-}: Props) {
+export default function WorkspaceSidebar({name,projects,developers,filter,search,selectedId,mobileChat,onSearchChange,onSelect,}: Props) {
 
     const [isCreateProjectOpen, setIsCreateProjectOpen] =
         useState(false);

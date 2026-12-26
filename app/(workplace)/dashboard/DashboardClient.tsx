@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 
-import NavigationRail from "./_components/NavigationRail";
-import WorkspaceSidebar from "./_components/WorkspaceSidebar";
+import NavigationRail from "./_components/_leftSideBar/NavigationRail";
+import WorkspaceSidebar from "./_components/_leftSideBar/WorkspaceSidebar";
 import ChatHeader from "./_components/ChatHeader";
 import ProjectTabs from "./_components/ProjectTabs";
 import ChatMessages from "./_components/ChatMessages";
@@ -125,9 +125,7 @@ export default function DashboardClient({
     const developers: Developer[] = collegeDevelopers.map(
         (developer) => ({
             id: developer.id,
-
             name: developer.name?.trim() || "Developer",
-
             initials: developer.name
                 ?.trim()
                 .split(/\s+/)
@@ -135,8 +133,8 @@ export default function DashboardClient({
                 .slice(0, 2)
                 .join("")
                 .toUpperCase() || "D",
-
             role: "Developer",
+            image: developer.image
         })
     );
 
@@ -392,9 +390,8 @@ export default function DashboardClient({
             <NavigationRail
                 activeNav={activeNav}
                 onNavigate={handleNavigation}
+                user={user}
             />
-
-
             {/* ================= WORKSPACE SIDEBAR ================= */}
 
             <WorkspaceSidebar

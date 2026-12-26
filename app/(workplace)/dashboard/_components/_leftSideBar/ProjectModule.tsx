@@ -1,5 +1,6 @@
 import { FolderGit2 } from "lucide-react";
 import { Project } from "@/types/project";
+import ProjectAvatar from "./ProjectAvaster";
 
 interface Props {
     projects: Project[];
@@ -14,7 +15,6 @@ export default function ProjectModule({
 }: Props) {
     return (
         <section>
-
             <div className="flex items-center justify-between px-2 pb-3 pt-2">
 
                 <div className="flex items-center gap-2 text-muted">
@@ -44,9 +44,15 @@ export default function ProjectModule({
                             }`}
                     >
 
-                        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-sm font-semibold text-primary">
+                        {/* <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-sm font-semibold text-primary">
                             {project.initials}
-                        </div>
+                        </div> */}
+
+                        <ProjectAvatar
+                            projectId={project.id}
+                            size={48}
+                        />
+
 
                         <div className="min-w-0 flex-1">
 
