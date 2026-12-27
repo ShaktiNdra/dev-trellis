@@ -1,10 +1,15 @@
 
-import {pgTable,pgEnum,uuid,integer,varchar, text, timestamp, boolean, primaryKey, unique, index,} from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, uuid, integer, varchar, text, timestamp, boolean, primaryKey, unique, index, } from "drizzle-orm/pg-core";
 
 
 // ==============================
 // ENUMS
 // ==============================
+
+export const userVisibilityEnum = pgEnum(
+    "user_visibility",
+    ["public", "private"]
+);
 
 export const projectRoleEnum = pgEnum("project_role", [
     "owner",
@@ -89,6 +94,16 @@ export const users = pgTable("users", {
     createdAt: timestamp("created_at", {
         withTimezone: true
     }).defaultNow().notNull(),
+
+    role: varchar("role", { length: 100 })
+        .default("Developer")
+        .notNull(),
+
+    linkedinUrl: text("linkedin_url"),
+
+    visibility: userVisibilityEnum("visibility")
+        .default("public")
+        .notNull(),
 
 }, (t) => [
     index("users_college_idx").on(t.collegeId)

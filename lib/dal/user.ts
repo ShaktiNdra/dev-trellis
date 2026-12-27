@@ -21,6 +21,9 @@ export const getCurrentUser = cache(async () => {
             email: users.email,
             image: users.image,
             collegeId: users.collegeId,
+            role : users.role,
+            linkedinUrl : users.linkedinUrl,
+            visibility : users.visibility
         })
         .from(users)
         .where(eq(users.id, session.user.id))

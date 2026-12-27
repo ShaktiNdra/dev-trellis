@@ -8,6 +8,20 @@
       "when": 1798024049593,
       "tag": "0000_remarkable_masked_marvel",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798328649229,
+      "tag": "0001_shallow_forgotten_one",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798383739764,
+      "tag": "0002_known_matthew_murdock",
+      "breakpoints": true
     }
   ]
 }

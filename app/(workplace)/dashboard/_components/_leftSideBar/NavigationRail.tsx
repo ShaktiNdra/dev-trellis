@@ -5,6 +5,7 @@ import Image from "next/image";
 import AppVersion from "./AppVersion";
 import { CurrentUser } from "@/types/user";
 import DeveloperAvatar from "./DeveoperAvastar";
+import Link from "next/link";
 
 
 const navigation = [
@@ -26,7 +27,7 @@ export default function NavigationRail({
 }: Props) {
     return (
         <aside className="hidden md:flex w-16 shrink-0 flex-col items-center border-r border-border bg-surface py-5">
-            <div className="mb-8 flex size-12 items-center justify-center overflow-hidden rounded-xl bg-primary-soft">
+            <div className="mb-8 flex size-12 items-center justify-center overflow-hidden rounded-xl bg-transparent">
                 <Image
                     src="/logo.png"
                     alt="Dev Trellis Logo"
@@ -67,20 +68,17 @@ export default function NavigationRail({
                     <LogOut size={22} />
                 </button>
 
-                {/* <button
-                    aria-label="My profile"
-                    className="flex size-10 items-center justify-center rounded-full border border-primary/20 bg-primary-soft text-sm font-semibold text-primary"
-                >
-                    ME
-                    
-                </button> */}
 
-                <DeveloperAvatar
-                    developerId={user.id}
-                    name={user.name}
-                    image={user.image}
-                    size={40}
-                />
+
+                <Link href="/dashboard/profile">
+                    <DeveloperAvatar
+                        developerId={user.id}
+                        name={user.name}
+                        image={user.image}
+                        size={40}
+                    />
+                </Link>
+
 
 
             </div>

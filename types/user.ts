@@ -4,6 +4,9 @@ export type CurrentUser = {
     email: string;
     image: string | null;
     collegeId: number | null;
+    role : string | null;
+    visibility : string | null;
+    linkedinUrl : string | null
 };
 
 export type CollegeDeveloper = {
