@@ -15,8 +15,9 @@ export type ProjectRole =
 export type MyProject = typeof projects.$inferSelect & {
     role: ProjectRole;
     memberCount: number;
+    lastMessage: string | null;
+    lastMessageAt: Date | null;
 };
-
 
 // ================= FRONTEND TYPE =================
 
@@ -27,6 +28,7 @@ export interface Project extends MyProject {
     unread: number;
     members: number;
 }
+
 
 
 // ================= PROJECT MEMBER =================

@@ -13,4 +13,5 @@ export type CollegeDeveloper = {
     id: string;
     name: string | null;
     image: string | null;
+    role : string
 };

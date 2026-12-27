@@ -46,6 +46,7 @@ export async function getCollegeDevelopers() {
             id: users.id,
             name: users.name,
             image: users.image,
+            role : users.role,
         })
         .from(users)
         .where(
@@ -56,4 +57,33 @@ export async function getCollegeDevelopers() {
         );
 
     return allCollegeDevelopers;
+}
+
+
+
+// outsideCollege
+export async function getOutsideDevelopers() {
+
+    const currentUser = await getCurrentUser();
+
+    if (!currentUser || currentUser.collegeId === null) {
+        return [];
+    }
+
+    const allOutsideDevelopers = await db
+        .select({
+            id: users.id,
+            name: users.name,
+            image: users.image,
+            role: users.role,
+        })
+        .from(users)
+        .where(
+            and(
+                ne(users.collegeId, currentUser.collegeId),
+                ne(users.id, currentUser.id)
+            )
+        );
+
+    return allOutsideDevelopers;
 }

@@ -8,7 +8,8 @@ import { checkOnboarding } from "@/lib/auth/checkOnbording";
 
 import {
     getCurrentUser,
-    getCollegeDevelopers
+    getCollegeDevelopers,
+    getOutsideDevelopers
 } from "@/lib/dal/user";
 
 import { getMyProjects } from "@/lib/dal/project";
@@ -50,9 +51,14 @@ async function DashboardContent() {
 
     // ================= DATA FETCHING =================
 
-    const [collegeDevelopers, myProjects] = await Promise.all([
+    const [
+        collegeDevelopers,
+        myProjects,
+        outsideDevelopers
+    ] = await Promise.all([
         getCollegeDevelopers(),
-        getMyProjects()
+        getMyProjects(),
+        getOutsideDevelopers()
     ]);
 
 
@@ -63,6 +69,7 @@ async function DashboardContent() {
             user={user}
             collegeDevelopers={collegeDevelopers}
             myProjects={myProjects}
+            outsideDevelopers={outsideDevelopers}
         />
     );
 }

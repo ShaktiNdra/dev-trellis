@@ -1,8 +1,22 @@
 import "server-only";
 
 import { db } from "@/drizzle";
-import { projects, projectMembers, users } from "@/drizzle/schema";
-import { eq, desc, and, count } from "drizzle-orm";
+
+import {
+    projects,
+    projectMembers,
+    users,
+    messages
+} from "@/drizzle/schema";
+
+import {
+    eq,
+    desc,
+    and,
+    count,
+    sql
+} from "drizzle-orm";
+
 import { getCurrentUser } from "./user";
 import { cache } from "react";
 
@@ -10,6 +24,8 @@ import { cache } from "react";
 // ================= GET MY PROJECTS =================
 
 export const getMyProjects = cache(async () => {
+
+    // ================= AUTHENTICATION =================
 
     const currentUser = await getCurrentUser();
 
@@ -28,32 +44,82 @@ export const getMyProjects = cache(async () => {
         .as("member_counts");
 
 
+    // ================= LATEST MESSAGE =================
+
+    const latestMessage = db
+        .select({
+            content: messages.content,
+            createdAt: messages.createdAt
+        })
+        .from(messages)
+        .where(
+            eq(messages.projectId, projects.id)
+        )
+        .orderBy(
+            desc(messages.createdAt),
+            desc(messages.id)
+        )
+        .limit(1)
+        .as("latest_message");
+
+
     // ================= FETCH PROJECTS =================
 
     const myProjects = await db
         .select({
+
+            // Project information
+
             id: projects.id,
             name: projects.name,
             description: projects.description,
             repoLink: projects.repoLink,
             createdBy: projects.createdBy,
             createdAt: projects.createdAt,
+
+            // Membership information
+
             role: projectMembers.role,
-            memberCount: memberCounts.memberCount
+            memberCount: memberCounts.memberCount,
+
+            // Latest message information
+
+            lastMessage: latestMessage.content,
+            lastMessageAt: latestMessage.createdAt
+
         })
         .from(projects)
+
+        // Current user membership
+
         .innerJoin(
             projectMembers,
             eq(projects.id, projectMembers.projectId)
         )
+
+        // Member count
+
         .innerJoin(
             memberCounts,
             eq(projects.id, memberCounts.projectId)
         )
+
+        // Latest project message
+
+        .leftJoinLateral(
+            latestMessage,
+            sql`true`
+        )
+
+        // Only current user's projects
+
         .where(
             eq(projectMembers.userId, currentUser.id)
         )
-        .orderBy(desc(projects.createdAt));
+
+        .orderBy(
+            desc(projects.createdAt)
+        );
 
     return myProjects;
 });
@@ -63,7 +129,7 @@ export const getMyProjects = cache(async () => {
 
 export const getProjectMembers = cache(async (projectId: string) => {
 
-    // Authentication
+    // ================= AUTHENTICATION =================
 
     const currentUser = await getCurrentUser();
 
@@ -72,7 +138,7 @@ export const getProjectMembers = cache(async (projectId: string) => {
     }
 
 
-    // Authorization
+    // ================= AUTHORIZATION =================
 
     const [membership] = await db
         .select({
@@ -92,7 +158,7 @@ export const getProjectMembers = cache(async (projectId: string) => {
     }
 
 
-    // Fetch project members
+    // ================= FETCH PROJECT MEMBERS =================
 
     const members = await db
         .select({

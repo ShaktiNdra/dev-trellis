@@ -1,5 +1,4 @@
 import { MessageSquare, FolderGit2, Users, LogOut, } from "lucide-react";
-import { signOut } from "next-auth/react";
 import { Navigation } from "@/types";
 import Image from "next/image";
 import AppVersion from "./AppVersion";
@@ -59,16 +58,7 @@ export default function NavigationRail({
 
             <div className="mt-auto flex flex-col items-center gap-5 mb-2">
 
-                <button
-                    title="Logout"
-                    aria-label="Logout"
-                    onClick={() => signOut({ redirectTo: "/login" })}
-                    className="text-muted transition-colors hover:text-red-500"
-                >
-                    <LogOut size={22} />
-                </button>
-
-
+            
 
                 <Link href="/dashboard/profile">
                     <DeveloperAvatar
