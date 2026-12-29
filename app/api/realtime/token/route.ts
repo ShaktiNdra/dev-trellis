@@ -72,6 +72,16 @@ export async function GET() {
 
     } catch (error) {
 
+        console.error(
+            "[Realtime Token API]",
+            error instanceof Error
+                ? error.name
+                : "Unknown error",
+            error instanceof Error
+                ? error.message
+                : ""
+        );
+
         return NextResponse.json(
             { message: "Failed to generate Realtime token" },
             { status: 500, headers }
