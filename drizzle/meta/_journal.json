@@ -29,6 +29,20 @@
       "when": 1798520029642,
       "tag": "0003_tan_ultron",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798535258924,
+      "tag": "0004_bent_miracleman",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798546320970,
+      "tag": "0005_chunky_victor_mancha",
+      "breakpoints": true
     }
   ]
 }

@@ -1,87 +1,203 @@
+
 "use client";
 
-import { Search, PanelRight, MoreVertical, ArrowLeft, UserPlus } from "lucide-react";
-import type {  Developer } from "@/types";
-import { Project } from "@/types/project";
+import {
+    ArrowLeft,
+    UserPlus,
+    Trash2
+} from "lucide-react";
+
+import { FaGithub } from "react-icons/fa";
+
+import type { Developer } from "@/types";
+import type { Project } from "@/types/project";
+
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+
 import AddMemberModal from "./AddMemberModal";
+import AddRepoModal from "./AddRepoModal";
+import DeleteProjectModal from "./DeleteProjectModal";
+
+
+// ================= PROPS =================
 
 interface Props {
-    selected: Project | Developer;
+    selected: Project;
     onBack: () => void;
     developers: Developer[];
+    onProjectDeleted?: (projectId: string) => void;
 }
 
-export default function ChatHeader({ selected, onBack, developers }: Props) {
-    const isProject = "members" in selected;
-    const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
+
+// ================= COMPONENT =================
+
+export default function ChatHeader({
+    selected,
+    onBack,
+    developers,
+    onProjectDeleted
+}: Props) {
+
+    const router = useRouter();
+
+
+    // ================= STATE =================
+
+    const [isAddMemberOpen, setIsAddMemberOpen] =
+        useState(false);
+
+    const [isAddRepoOpen, setIsAddRepoOpen] =
+        useState(false);
+
+    const [isDeleteProjectOpen, setIsDeleteProjectOpen] =
+        useState(false);
+
+
+    // ================= PROJECT DELETED =================
+
+    const handleProjectDeleted = () => {
+
+        setIsDeleteProjectOpen(false);
+
+        onProjectDeleted?.(selected.id);
+
+        onBack();
+
+        router.refresh();
+
+    };
+
+
+    // ================= UI =================
 
     return (
         <>
-            {/* Add Member Modal */}
-            {isProject && (
-                <AddMemberModal
-                    key={selected.id}
-                    isOpen={isAddMemberOpen}
-                    onClose={() => setIsAddMemberOpen(false)}
-                    projectId={selected.id}
-                    developers={developers}
-                />
-            )}
 
-            {/* Chat Header */}
+            {/* ================= ADD MEMBER MODAL ================= */}
 
-            <header className="flex shrink-0 items-center justify-between border-b border-border bg-surface px-5 py-4">
+            <AddMemberModal
+                key={`member-${selected.id}`}
+                isOpen={isAddMemberOpen}
+                onClose={() => setIsAddMemberOpen(false)}
+                projectId={selected.id}
+                developers={developers}
+            />
+
+
+            {/* ================= ADD REPO MODAL ================= */}
+
+            <AddRepoModal
+                key={`repo-${selected.id}`}
+                isOpen={isAddRepoOpen}
+                onClose={() => setIsAddRepoOpen(false)}
+                projectId={selected.id}
+            />
+
+
+            {/* ================= DELETE PROJECT MODAL ================= */}
+
+            <DeleteProjectModal
+                key={`delete-${selected.id}`}
+                isOpen={isDeleteProjectOpen}
+                onClose={() => setIsDeleteProjectOpen(false)}
+                projectId={selected.id}
+                projectName={selected.name}
+                onDeleted={handleProjectDeleted}
+            />
+
+
+            {/* ================= PROJECT HEADER ================= */}
+
+            <header className="flex shrink-0 items-center
+                justify-between border-b border-border
+                bg-surface px-5 py-4">
+
                 <div className="flex min-w-0 items-center gap-3">
-                    <button onClick={onBack} aria-label="Back to conversations" className="text-muted md:hidden" >
+
+
+                    {/* ================= BACK BUTTON ================= */}
+
+                    <button
+                        type="button"
+                        onClick={onBack}
+                        aria-label="Back to conversations"
+                        className="text-muted md:hidden"
+                    >
                         <ArrowLeft size={21} />
                     </button>
 
+
+                    {/* ================= PROJECT INFORMATION ================= */}
+
                     <div className="min-w-0">
+
                         <h2 className="truncate text-base font-semibold">
+
                             {selected.name}
+
                         </h2>
 
                         <p className="mt-1 truncate text-xs text-muted">
-                            {isProject
-                                ? `Project group · ${selected.members} members`
-                                : "Developer · Same college"}
+
+                            Project group · {selected.members} members
+
                         </p>
 
                     </div>
 
                 </div>
 
-                <div className="flex items-center gap-5 text-muted">
 
-                    {/* Add Member */}
+                {/* ================= HEADER ACTIONS ================= */}
 
-                    {isProject && (
-                        <button onClick={() => setIsAddMemberOpen(true)} aria-label="Add member" title="Add member" className="hover:text-primary" >
-                            <UserPlus size={20} />
-                        </button>
-                    )}
+                <div className="flex shrink-0 items-center
+                    gap-5 text-muted">
 
-                   
 
-                    {/* Conversation Details */}
-{/* 
-                    <button aria-label="Conversation details" className="hidden hover:text-primary sm:block">
-                        <PanelRight size={19} />
-                    </button> */}
+                    {/* ================= GITHUB REPOSITORY ================= */}
 
-                    {/* More Options */}
-
-                    {/* <button
-                        aria-label="More options"
-                        className="hover:text-primary"
+                    <button
+                        type="button"
+                        onClick={() => setIsAddRepoOpen(true)}
+                        aria-label="Manage GitHub repository"
+                        title="Manage GitHub repository"
+                        className="transition-colors hover:text-primary"
                     >
-                        <MoreVertical size={20} />
-                    </button> */}
+                        <FaGithub size={22} />
+                    </button>
+
+
+                    {/* ================= ADD MEMBER ================= */}
+
+                    <button
+                        type="button"
+                        onClick={() => setIsAddMemberOpen(true)}
+                        aria-label="Add member"
+                        title="Add member"
+                        className="transition-colors hover:text-primary"
+                    >
+                        <UserPlus size={20} />
+                    </button>
+
+
+                    {/* ================= DELETE PROJECT ================= */}
+
+                    <button
+                        type="button"
+                        onClick={() => setIsDeleteProjectOpen(true)}
+                        aria-label="Delete project"
+                        title="Delete project"
+                        className="transition-colors hover:text-red-400"
+                    >
+                        <Trash2 size={20} />
+                    </button>
 
                 </div>
 
             </header>
+
         </>
     );
+
 }

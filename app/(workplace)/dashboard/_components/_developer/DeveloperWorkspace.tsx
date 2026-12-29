@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Developer } from "@/types";
@@ -7,7 +8,6 @@ import DirectChat from "./DirectChat";
 
 import { useDeveloperConnection } from "../../_hooks/useDeveloperConnection";
 
-
 import { LoaderCircle } from "lucide-react";
 
 
@@ -16,6 +16,7 @@ import { LoaderCircle } from "lucide-react";
 interface Props {
     developer: Developer;
     currentUserId: string;
+    onRequestsChange: () => Promise<void>;
 }
 
 
@@ -23,10 +24,29 @@ interface Props {
 
 export default function DeveloperWorkspace({
     developer,
-    currentUserId
+    currentUserId,
+    onRequestsChange
 }: Props) {
 
+
+    // ================= DEVELOPER CONNECTION =================
+
     const connection = useDeveloperConnection(developer.id);
+
+
+    // ================= REFRESH CONNECTION =================
+
+    const handleConnectionChange = async () => {
+
+        await Promise.all([
+
+            connection.refresh(),
+
+            onRequestsChange()
+
+        ]);
+
+    };
 
 
     // ================= LOADING =================
@@ -59,7 +79,8 @@ export default function DeveloperWorkspace({
                 </p>
 
                 <button
-                    onClick={connection.refresh}
+                    type="button"
+                    onClick={handleConnectionChange}
                     className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-surface-hover"
                 >
                     Try again
@@ -84,7 +105,7 @@ export default function DeveloperWorkspace({
                 developer={developer}
                 conversationId={connection.conversationId}
                 currentUserId={currentUserId}
-                onConnectionChange={connection.refresh}
+                onConnectionChange={handleConnectionChange}
             />
         );
 
@@ -99,7 +120,7 @@ export default function DeveloperWorkspace({
             status={connection.status}
             requestId={connection.requestId}
             blockedByMe={connection.blockedByMe}
-            onConnectionChange={connection.refresh}
+            onConnectionChange={handleConnectionChange}
         />
     );
 

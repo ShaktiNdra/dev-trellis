@@ -1,3 +1,4 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/drizzle";
 
@@ -98,7 +99,13 @@ export async function GET(
 
                 senderImage: users.image,
 
+                type: messages.type,
+
                 content: messages.content,
+
+                metadata: messages.metadata,
+
+                externalEventId: messages.externalEventId,
 
                 createdAt: messages.createdAt
 
@@ -117,13 +124,47 @@ export async function GET(
             );
 
 
+        // ================= FORMAT MESSAGES =================
+
+        const formattedMessages = projectMessages.map(
+            (message) => {
+
+                const isGitHubMessage =
+                    message.type === "github_push" ||
+                    message.type === "github_pull_request";
+
+                return {
+
+                    ...message,
+
+                    senderName: isGitHubMessage
+                        ? "GitHub"
+                        : message.senderId === null
+                            ? "Deleted User"
+                            : message.senderName ?? "Unknown User",
+
+                    senderImage: isGitHubMessage
+                        ? null
+                        : message.senderImage
+
+                };
+
+            }
+        );
+
+
         // ================= RESPONSE =================
 
         return NextResponse.json(
             {
-                data: projectMessages
+                data: formattedMessages
             },
-            { status: 200 }
+            {
+                status: 200,
+                headers: {
+                    "Cache-Control": "private, no-store"
+                }
+            }
         );
 
     } catch (error) {
@@ -236,9 +277,19 @@ export async function POST(
         const [newMessage] = await db
             .insert(messages)
             .values({
+
                 projectId,
+
                 senderId: userId,
-                content: parsed.data.content
+
+                type: "text",
+
+                content: parsed.data.content,
+
+                metadata: null,
+
+                externalEventId: null
+
             })
             .returning();
 
@@ -251,7 +302,7 @@ export async function POST(
 
                 data: {
                     ...newMessage,
-                    senderName: sender.name,
+                    senderName: sender.name ?? "Unknown User",
                     senderImage: sender.image
                 }
             },

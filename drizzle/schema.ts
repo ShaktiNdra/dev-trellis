@@ -1,5 +1,5 @@
 
-import { pgTable, pgEnum, uuid, integer, varchar, text, timestamp, boolean, primaryKey, unique, index,check ,uniqueIndex} from "drizzle-orm/pg-core";
+import { pgTable, pgEnum, uuid, integer, varchar, text, timestamp, boolean, primaryKey, unique, index,check ,uniqueIndex,bigint,jsonb} from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 // ==============================
@@ -48,6 +48,12 @@ export const messageRequestStatusEnum = pgEnum(
         "cancelled"
     ]
 );
+
+export const messageTypeEnum = pgEnum("message_type", [
+    "text",
+    "github_push",
+    "github_pull_request"
+]);
 
 
 // ==============================
@@ -309,7 +315,7 @@ export const taskAssignments = pgTable("task_assignments", {
 ]);
 
 
-// ==============================
+/// ==============================
 // 8. MESSAGES
 // ==============================
 
@@ -328,17 +334,29 @@ export const messages = pgTable("messages", {
             onDelete: "set null"
         }),
 
+    type: messageTypeEnum("type")
+        .default("text")
+        .notNull(),
+
     content: text("content").notNull(),
+
+    metadata: jsonb("metadata"),
+
+    externalEventId: text("external_event_id"),
 
     createdAt: timestamp("created_at", {
         withTimezone: true
     }).defaultNow().notNull(),
 
 }, (t) => [
-    index("messages_project_created_idx")
-        .on(t.projectId, t.createdAt, t.id)
-]);
 
+    index("messages_project_created_idx")
+        .on(t.projectId, t.createdAt, t.id),
+
+    uniqueIndex("messages_external_event_idx")
+        .on(t.projectId, t.externalEventId)
+
+]);
 
 // ==============================
 // 9. NOTIFICATIONS
@@ -611,4 +629,37 @@ export const directMessages = pgTable(
         )
 
     ]
+);
+
+
+
+export const githubIntegrations = pgTable(
+    "github_integrations",
+    {
+        id: uuid("id")
+            .defaultRandom()
+            .primaryKey(),
+
+        projectId: uuid("project_id")
+            .notNull()
+            .unique()
+            .references(() => projects.id, {
+                onDelete: "cascade"
+            }),
+
+        repositoryId: bigint("repository_id", {
+            mode: "number"
+        }).notNull(),
+
+        webhookSecret: text("webhook_secret")
+            .notNull(),
+
+        isActive: boolean("is_active")
+            .default(false)
+            .notNull(),
+
+        createdAt: timestamp("created_at", {
+            withTimezone: true
+        }).defaultNow().notNull()
+    }
 );

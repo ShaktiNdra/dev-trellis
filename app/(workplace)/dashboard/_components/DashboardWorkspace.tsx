@@ -1,3 +1,4 @@
+
 "use client";
 
 import ChatHeader from "./ChatHeader";
@@ -28,6 +29,7 @@ interface Props {
     outsideDevelopers: Developer[];
     navigation: ReturnType<typeof useDashboardNavigation>;
     messaging: ReturnType<typeof useProjectMessages>;
+    onRequestsChange: () => Promise<void>;
 }
 
 
@@ -39,8 +41,12 @@ export default function DashboardWorkspace({
     developers,
     outsideDevelopers,
     navigation,
-    messaging
+    messaging,
+    onRequestsChange
 }: Props) {
+
+
+    // ================= NAVIGATION =================
 
     const {
         selectedId,
@@ -49,6 +55,9 @@ export default function DashboardWorkspace({
         mobileChat,
         setMobileChat
     } = navigation;
+
+
+    // ================= MESSAGING =================
 
     const {
         messages,
@@ -72,7 +81,10 @@ export default function DashboardWorkspace({
     const selected = selectedProject ?? selectedDeveloper;
 
 
+    // ================= UI =================
+
     return (
+
         <section
             className={`${mobileChat ? "flex" : "hidden md:flex"}
                 min-w-0 flex-1 flex-col bg-background`}
@@ -98,12 +110,13 @@ export default function DashboardWorkspace({
 
 
             {/* ================= CHAT HEADER ================= */}
+            {/* ================= PROJECT HEADER ================= */}
 
-            {selected && (
+            {selectedProject && (
 
                 <ChatHeader
-                    key={`header-${selected.id}`}
-                    selected={selected}
+                    key={`header-${selectedProject.id}`}
+                    selected={selectedProject}
                     onBack={() => setMobileChat(false)}
                     developers={developers}
                 />
@@ -122,7 +135,7 @@ export default function DashboardWorkspace({
                     />
 
 
-                    {/* Chat Tab */}
+                    {/* ================= CHAT TAB ================= */}
 
                     {activeTab === "Chat" && (
                         <>
@@ -165,7 +178,7 @@ export default function DashboardWorkspace({
                     )}
 
 
-                    {/* Members Tab */}
+                    {/* ================= MEMBERS TAB ================= */}
 
                     {activeTab === "Members" && (
 
@@ -177,7 +190,7 @@ export default function DashboardWorkspace({
                     )}
 
 
-                    {/* Tasks Tab */}
+                    {/* ================= TASKS TAB ================= */}
 
                     {activeTab === "Tasks" && (
 
@@ -194,7 +207,7 @@ export default function DashboardWorkspace({
             )}
 
 
-            {/* ================= DEVELOPER PROFILE ================= */}
+            {/* ================= DEVELOPER WORKSPACE ================= */}
 
             {selectedDeveloper && (
 
@@ -202,10 +215,13 @@ export default function DashboardWorkspace({
                     key={selectedDeveloper.id}
                     developer={selectedDeveloper}
                     currentUserId={user.id}
+                    onRequestsChange={onRequestsChange}
                 />
 
             )}
 
         </section>
+
     );
+
 }

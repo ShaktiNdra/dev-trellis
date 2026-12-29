@@ -1,4 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+
+import {
+    NextRequest,
+    NextResponse,
+    connection
+} from "next/server";
 
 import { auth } from "@/auth";
 import { db } from "@/drizzle";
@@ -10,7 +15,15 @@ import {
     userBlocks
 } from "@/drizzle/schema";
 
-import { eq, and, or, sql } from "drizzle-orm";
+import {
+    eq,
+    and,
+    or,
+    sql,
+    desc,
+    notExists
+} from "drizzle-orm";
+
 import z from "zod";
 
 
@@ -21,6 +34,165 @@ const requestSchema = z.object({
     receiverId: z.string().uuid()
 
 });
+
+
+// ================= GET INCOMING REQUESTS =================
+
+export async function GET() {
+
+    await connection();
+
+    try {
+
+        // ================= AUTHENTICATION =================
+
+        const session = await auth();
+
+        if (!session?.user?.id) {
+
+            return NextResponse.json(
+                { message: "Unauthorized" },
+                { status: 401 }
+            );
+
+        }
+
+        const currentUserId = session.user.id.toLowerCase();
+
+
+        // ================= CHECK CURRENT USER =================
+
+        const [currentUser] = await db
+            .select({
+                id: users.id
+            })
+            .from(users)
+            .where(eq(users.id, currentUserId))
+            .limit(1);
+
+        if (!currentUser) {
+
+            return NextResponse.json(
+                { message: "Unauthorized" },
+                { status: 401 }
+            );
+
+        }
+
+
+        // ================= FETCH INCOMING REQUESTS =================
+
+        const requests = await db
+            .select({
+
+                requestId: messageRequests.id,
+
+                senderId: users.id,
+
+                name: users.name,
+
+                image: users.image,
+
+                createdAt: messageRequests.createdAt
+
+            })
+            .from(messageRequests)
+            .innerJoin(
+                users,
+                eq(users.id, messageRequests.senderId)
+            )
+            .where(
+                and(
+
+                    // Requests received by current user
+
+                    eq(
+                        messageRequests.receiverId,
+                        currentUserId
+                    ),
+
+                    // Only pending requests
+
+                    eq(
+                        messageRequests.status,
+                        "pending"
+                    ),
+
+                    // Exclude blocked developers
+
+                    notExists(
+                        db
+                            .select({
+                                blockerId: userBlocks.blockerId
+                            })
+                            .from(userBlocks)
+                            .where(
+                                or(
+                                    and(
+                                        eq(
+                                            userBlocks.blockerId,
+                                            currentUserId
+                                        ),
+                                        eq(
+                                            userBlocks.blockedId,
+                                            messageRequests.senderId
+                                        )
+                                    ),
+                                    and(
+                                        eq(
+                                            userBlocks.blockerId,
+                                            messageRequests.senderId
+                                        ),
+                                        eq(
+                                            userBlocks.blockedId,
+                                            currentUserId
+                                        )
+                                    )
+                                )
+                            )
+                    )
+
+                )
+            )
+            .orderBy(
+                desc(messageRequests.createdAt)
+            );
+
+
+        // ================= RESPONSE =================
+
+        return NextResponse.json({
+
+            success: true,
+
+            requests
+
+        }, {
+
+            headers: {
+                "Cache-Control": "private, no-store"
+            }
+
+        });
+
+
+    } catch (error) {
+
+        console.error(
+            "GET MESSAGE REQUESTS ERROR:",
+            error
+        );
+
+        return NextResponse.json(
+            {
+                message: "Could not fetch message requests"
+            },
+            { status: 500 }
+        );
+
+    }
+
+}
 
 
 // ================= SEND REQUEST =================
@@ -68,7 +240,9 @@ export async function POST(request: NextRequest) {
         if (senderId === receiverId) {
 
             return NextResponse.json(
-                { message: "You cannot send a request to yourself" },
+                {
+                    message: "You cannot send a request to yourself"
+                },
                 { status: 400 }
             );
 
@@ -102,7 +276,9 @@ export async function POST(request: NextRequest) {
             // ================= CHECK USERS =================
 
             const [sender] = await tx
-                .select({ id: users.id })
+                .select({
+                    id: users.id
+                })
                 .from(users)
                 .where(eq(users.id, senderId))
                 .limit(1);
@@ -117,7 +293,9 @@ export async function POST(request: NextRequest) {
             }
 
             const [receiver] = await tx
-                .select({ id: users.id })
+                .select({
+                    id: users.id
+                })
                 .from(users)
                 .where(eq(users.id, receiverId))
                 .limit(1);
@@ -164,12 +342,20 @@ export async function POST(request: NextRequest) {
             // ================= CHECK CONNECTION =================
 
             const [conversation] = await tx
-                .select({ id: directConversations.id })
+                .select({
+                    id: directConversations.id
+                })
                 .from(directConversations)
                 .where(
                     and(
-                        eq(directConversations.userOneId, userOneId),
-                        eq(directConversations.userTwoId, userTwoId)
+                        eq(
+                            directConversations.userOneId,
+                            userOneId
+                        ),
+                        eq(
+                            directConversations.userTwoId,
+                            userTwoId
+                        )
                     )
                 )
                 .limit(1);
@@ -223,7 +409,9 @@ export async function POST(request: NextRequest) {
                 .values({
 
                     senderId,
+
                     receiverId,
+
                     status: "pending"
 
                 })
@@ -242,7 +430,9 @@ export async function POST(request: NextRequest) {
             return {
 
                 status: 201,
+
                 message: "Request sent successfully",
+
                 data: newRequest
 
             };
@@ -250,13 +440,17 @@ export async function POST(request: NextRequest) {
         });
 
 
+        // ================= RESPONSE =================
+
         return NextResponse.json(
             {
                 success: result.status === 201,
                 message: result.message,
                 data: result.data
             },
-            { status: result.status }
+            {
+                status: result.status
+            }
         );
 
 

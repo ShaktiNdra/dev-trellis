@@ -13,6 +13,7 @@ import {
 
 import Link from "next/link";
 
+import MessageRequests from "./_leftSideBar/MessageRequests";
 import CollegeDevelopers from "./_leftSideBar/CollegeDevelopers";
 import OutsideDevelopers from "./_leftSideBar/OutsideDevelopers";
 import CreateProjectModal from "./_leftSideBar/CreateProjectModal";
@@ -28,12 +29,20 @@ import type { useDashboardSearch }
     from "../_hooks/useDashboardSearch";
 
 
+import type {
+    IncomingRequest,
+    useMessageRequests
+} from "../_hooks/useMessageRequests";
+
+
 // ================= PROPS =================
 
 interface Props {
     user: CurrentUser;
     navigation: ReturnType<typeof useDashboardNavigation>;
     search: ReturnType<typeof useDashboardSearch>;
+    messageRequests: ReturnType<typeof useMessageRequests>;
+    onSelectRequest: (request: IncomingRequest) => void;
 }
 
 
@@ -42,7 +51,9 @@ interface Props {
 export default function WorkspaceSidebar({
     user,
     navigation,
-    search
+    search,
+    messageRequests,
+    onSelectRequest
 }: Props) {
 
     // ================= LOCAL STATE =================
@@ -88,11 +99,22 @@ export default function WorkspaceSidebar({
         filter !== "Projects" &&
         (!isSearching || filteredOutsideDevelopers.length > 0);
 
+    const matchingRequests = messageRequests.requests.some(request =>
+        (request.name ?? "Unknown Developer")
+            .toLowerCase()
+            .includes(searchQuery.trim().toLowerCase())
+    );
+
+    const showMessageRequests =
+        filter !== "Projects" &&
+        (matchingRequests || messageRequests.loading || Boolean(messageRequests.error));
+
     const noResults =
         isSearching &&
         !showProjects &&
         !showCollegeDevelopers &&
-        !showOutsideDevelopers;
+        !showOutsideDevelopers &&
+        !showMessageRequests;
 
 
     // ================= UI =================
@@ -103,7 +125,7 @@ export default function WorkspaceSidebar({
                 className={`
                     ${mobileChat ? "hidden md:flex" : "flex"}
                     h-full min-h-0 w-full
-                    md:w-[320px] xl:w-[350px]
+                    md:w-[320px] xl:w-87.5
                     shrink-0 flex-col
                     border-r border-border
                     bg-surface
@@ -270,7 +292,7 @@ export default function WorkspaceSidebar({
                 <div
                     className="min-h-0 flex-1 overflow-y-auto
                         overscroll-contain px-3 py-4
-                        [scrollbar-width:thin]
+                        scrollbar-thin
                         [scrollbar-color:var(--color-border)_transparent]"
                 >
 
@@ -326,6 +348,23 @@ export default function WorkspaceSidebar({
 
                         </div>
 
+                    )}
+
+
+                    {/* ================= MESSAGE REQUESTS ================= */}
+
+                    {showMessageRequests && (
+                        <div className="mb-4">
+                            <MessageRequests
+                                requests={messageRequests.requests}
+                                loading={messageRequests.loading}
+                                error={messageRequests.error}
+                                search={searchQuery}
+                                selectedId={selectedId}
+                                onSelect={onSelectRequest}
+                                onRefresh={messageRequests.refresh}
+                            />
+                        </div>
                     )}
 
 

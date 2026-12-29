@@ -245,7 +245,7 @@ export default function DirectChat({
 
                                         {/* ================= CONTENT ================= */}
 
-                                        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                                        <p className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">
 
                                             {message.content}
 
