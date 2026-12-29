@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/drizzle";
 import { users } from "@/drizzle/schema";
@@ -20,7 +20,7 @@ const headers = {
 // ================= GET REALTIME TOKEN =================
 
 export async function GET() {
-
+    await connection();
     try {
 
         // ================= AUTHENTICATION =================
