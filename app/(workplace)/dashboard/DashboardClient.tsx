@@ -1,6 +1,5 @@
 "use client";
 
-import NavigationRail from "./_components/_leftSideBar/NavigationRail";
 import WorkspaceSidebar from "./_components/WorkspaceSidebar";
 
 import { useDashboardNavigation } from "./_hooks/useDashboardNavigation";
@@ -60,13 +59,6 @@ export default function DashboardClient({
 
     return (
         <main className="flex h-dvh overflow-hidden bg-background text-foreground">
-
-            <NavigationRail
-                activeNav={navigation.activeNav}
-                onNavigate={navigation.handleNavigation}
-                user={user}
-            />
-
            <WorkspaceSidebar
     user={user}
     navigation={navigation}
