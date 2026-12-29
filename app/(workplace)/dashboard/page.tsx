@@ -6,6 +6,8 @@ import DashboardClient from "./DashboardClient";
 
 import { checkOnboarding } from "@/lib/auth/checkOnbording";
 
+import DashboardSkeleton from "./_components/_skeletons/DashboardSkeleton";
+
 import {
     getCurrentUser,
     getCollegeDevelopers,
@@ -17,7 +19,7 @@ import { getMyProjects } from "@/lib/dal/project";
 
 export default function DashboardPage() {
     return (
-        <Suspense fallback={<p>Loading dashboard...</p>}>
+        <Suspense fallback={<DashboardSkeleton/>}>
             <DashboardContent />
         </Suspense>
     );

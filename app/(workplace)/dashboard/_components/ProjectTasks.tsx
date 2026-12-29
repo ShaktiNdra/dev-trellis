@@ -6,6 +6,7 @@ import type {ProjectRole,ProjectMember} from "@/types/project";
 import AddTaskModal from "./AddTaskModal";
 import MemberAvatar from "./MemberAvatar";
 import TaskStatusSelect from "./TaskStatusSelect";
+import TaskSkeleton from "./_skeletons/TaskSkeleton";
 
 interface ProjectTasksProps {
     projectId: string;
@@ -164,12 +165,7 @@ export default function ProjectTasks({projectId,role,currentUserId}: ProjectTask
 
             {/* ================= LOADING STATE ================= */}
             {loading ? (
-                <div className="flex-1 flex flex-col items-center justify-center gap-3">
-                    <Loader2 size={28} className="animate-spin text-primary" />
-                    <p className="text-sm text-muted">
-                        Loading project tasks...
-                    </p>
-                </div>
+                <TaskSkeleton />
             ) : error ? (
                 <div className="flex-1 flex flex-col items-center justify-center gap-3 p-5">
                     <AlertCircle size={30} className="text-red-400" />

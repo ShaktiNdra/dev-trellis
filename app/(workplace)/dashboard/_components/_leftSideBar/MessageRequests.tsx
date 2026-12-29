@@ -15,6 +15,7 @@ import DeveloperAvatar from "./DeveoperAvastar";
 import type {
     IncomingRequest
 } from "../../_hooks/useMessageRequests.ts";
+import ProfileSkeleton from "../_skeletons/ProfileSkeleton";
 
 
 // ================= PROPS =================
@@ -146,15 +147,7 @@ export default function MessageRequests({
 
                     {loading && (
 
-                        <div className="flex items-center
-                            justify-center py-4">
-
-                            <LoaderCircle
-                                size={18}
-                                className="animate-spin text-muted"
-                            />
-
-                        </div>
+                       <ProfileSkeleton />
 
                     )}
 

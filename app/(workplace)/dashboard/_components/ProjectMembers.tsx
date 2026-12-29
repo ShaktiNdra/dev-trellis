@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Crown, Shield, MoreHorizontal, Loader2, Users, AlertCircle } from "lucide-react";
 import type { ProjectMember } from "@/types/project";
+import ProjectMemberSkeleton from "./_skeletons/ProjectMemberSkeleton";
 
 interface ProjectMembersProps {
     projectId: string;
@@ -66,12 +67,7 @@ export default function ProjectMembers({projectId}: ProjectMembersProps) {
 
     if (loading) {
         return (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 bg-background">
-                <Loader2 size={26} className="animate-spin text-primary"/>
-                <p className="text-sm text-muted">
-                    Loading project members...
-                </p>
-            </div>
+           <ProjectMemberSkeleton />
         );
     }
     // ================= ERROR STATE =================

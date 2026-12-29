@@ -11,6 +11,7 @@ import {
 import type { Message } from "@/types/message";
 
 import GitHubActivityMessage from "./GitHubActivityMessage";
+import ChatSkeleton from "./_skeletons/ChatSkeleton";
 
 
 // ================= PROPS =================
@@ -127,20 +128,7 @@ export default function ChatMessages({
 
         return (
 
-            <div className="flex flex-1 flex-col items-center justify-center gap-3">
-
-                <LoaderCircle
-                    size={24}
-                    className="animate-spin text-primary"
-                />
-
-                <p className="text-sm text-muted">
-
-                    Loading messages...
-
-                </p>
-
-            </div>
+          <ChatSkeleton/>
 
         );
 
