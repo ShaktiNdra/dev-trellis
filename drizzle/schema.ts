@@ -1,6 +1,6 @@
 
-import { pgTable, pgEnum, uuid, integer, varchar, text, timestamp, boolean, primaryKey, unique, index, } from "drizzle-orm/pg-core";
-
+import { pgTable, pgEnum, uuid, integer, varchar, text, timestamp, boolean, primaryKey, unique, index,check ,uniqueIndex} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 // ==============================
 // ENUMS
@@ -38,6 +38,16 @@ export const notificationTypeEnum = pgEnum("notification_type", [
     "github_event",
     "system"
 ]);
+
+export const messageRequestStatusEnum = pgEnum(
+    "message_request_status",
+    [
+        "pending",
+        "accepted",
+        "rejected",
+        "cancelled"
+    ]
+);
 
 
 // ==============================
@@ -360,3 +370,245 @@ export const notifications = pgTable("notifications", {
     index("notifications_user_read_idx")
         .on(t.userId, t.isRead, t.createdAt)
 ]);
+
+
+
+
+// ==============================
+// MESSAGE REQUESTS
+// ==============================
+
+export const messageRequests = pgTable(
+    "message_requests",
+    {
+        id: uuid("id")
+            .defaultRandom()
+            .primaryKey(),
+
+        senderId: uuid("sender_id")
+            .notNull()
+            .references(() => users.id, {
+                onDelete: "cascade"
+            }),
+
+        receiverId: uuid("receiver_id")
+            .notNull()
+            .references(() => users.id, {
+                onDelete: "cascade"
+            }),
+
+        status: messageRequestStatusEnum("status")
+            .default("pending")
+            .notNull(),
+
+        createdAt: timestamp("created_at", {
+            withTimezone: true
+        })
+            .defaultNow()
+            .notNull(),
+
+        respondedAt: timestamp("responded_at", {
+            withTimezone: true
+        })
+    },
+
+    (table) => [
+
+        // Prevent simultaneous pending requests
+        // between the same two users in either direction
+
+        uniqueIndex("message_requests_pending_pair_unique")
+            .on(
+                sql`LEAST(${table.senderId}, ${table.receiverId})`,
+                sql`GREATEST(${table.senderId}, ${table.receiverId})`
+            )
+            .where(sql`${table.status} = 'pending'`),
+
+        // Prevent self requests
+
+        check(
+            "message_requests_no_self",
+            sql`${table.senderId} <> ${table.receiverId}`
+        ),
+
+        // Incoming requests
+
+        index("message_requests_receiver_idx")
+            .on(table.receiverId, table.status),
+
+        // Outgoing requests
+
+        index("message_requests_sender_idx")
+            .on(table.senderId, table.status)
+
+    ]
+);
+
+// ==============================
+// DIRECT CONVERSATIONS
+// ==============================
+
+export const directConversations = pgTable(
+    "direct_conversations",
+    {
+        id: uuid("id")
+            .defaultRandom()
+            .primaryKey(),
+
+        userOneId: uuid("user_one_id")
+            .notNull()
+            .references(() => users.id, {
+                onDelete: "cascade"
+            }),
+
+        userTwoId: uuid("user_two_id")
+            .notNull()
+            .references(() => users.id, {
+                onDelete: "cascade"
+            }),
+
+        createdAt: timestamp("created_at", {
+            withTimezone: true
+        })
+            .defaultNow()
+            .notNull()
+    },
+
+    (table) => [
+
+        // Unique combination of two users
+
+        unique("direct_conversations_users_unique")
+            .on(table.userOneId, table.userTwoId),
+
+        // Enforce ordering and prevent self conversations
+
+        check(
+            "direct_conversations_user_order",
+            sql`${table.userOneId} < ${table.userTwoId}`
+        ),
+
+        index("direct_conversations_user_two_idx")
+            .on(table.userTwoId)
+
+    ]
+);
+
+
+
+// ==============================
+// USER BLOCKS
+// ==============================
+
+export const userBlocks = pgTable(
+    "user_blocks",
+    {
+        blockerId: uuid("blocker_id")
+            .notNull()
+            .references(() => users.id, {
+                onDelete: "cascade"
+            }),
+
+        blockedId: uuid("blocked_id")
+            .notNull()
+            .references(() => users.id, {
+                onDelete: "cascade"
+            }),
+
+        createdAt: timestamp("created_at", {
+            withTimezone: true
+        })
+            .defaultNow()
+            .notNull()
+    },
+
+    (table) => [
+
+        // Composite primary key
+
+        primaryKey({
+            columns: [
+                table.blockerId,
+                table.blockedId
+            ]
+        }),
+
+        // Prevent self blocking
+
+        check(
+            "user_blocks_no_self",
+            sql`${table.blockerId} <> ${table.blockedId}`
+        ),
+
+        index("user_blocks_blocked_idx")
+            .on(table.blockedId)
+
+    ]
+);
+
+// ==============================
+// DIRECT MESSAGES
+// ==============================
+
+export const directMessages = pgTable(
+    "direct_messages",
+    {
+        id: uuid("id")
+            .defaultRandom()
+            .primaryKey(),
+
+        conversationId: uuid("conversation_id")
+            .notNull()
+            .references(() => directConversations.id, {
+                onDelete: "cascade"
+            }),
+
+        senderId: uuid("sender_id")
+            .notNull()
+            .references(() => users.id, {
+                onDelete: "cascade"
+            }),
+
+        content: text("content")
+            .notNull(),
+
+        createdAt: timestamp("created_at", {
+            withTimezone: true
+        })
+            .defaultNow()
+            .notNull(),
+
+        readAt: timestamp("read_at", {
+            withTimezone: true
+        })
+    },
+
+    (table) => [
+
+        // Fetch message history and cursor pagination
+
+        index("direct_messages_conversation_idx")
+            .on(
+                table.conversationId,
+                table.createdAt,
+                table.id
+            ),
+
+        index("direct_messages_sender_idx")
+            .on(table.senderId),
+
+        // Optimize unread message queries
+
+        index("direct_messages_unread_idx")
+            .on(table.conversationId, table.senderId)
+            .where(sql`${table.readAt} IS NULL`),
+
+        // Prevent empty messages
+
+        check(
+            "direct_messages_content_not_empty",
+            sql`length(trim(${table.content})) > 0`
+        )
+
+    ]
+);

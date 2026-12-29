@@ -6,7 +6,7 @@ import ChatMessages from "./ChatMessages";
 import MessageInput from "./MessageInput";
 import ProjectMembers from "./ProjectMembers";
 import ProjectTasks from "./ProjectTasks";
-import DeveloperProfile from "./DeveloperProfile";
+import DeveloperWorkspace from "./_developer/DeveloperWorkspace";
 
 import type { CurrentUser } from "@/types/user";
 import type { Developer } from "@/types";
@@ -67,7 +67,7 @@ export default function DashboardWorkspace({
     const selectedDeveloper = selectedProject
         ? undefined
         : developers.find(dev => dev.id === selectedId)
-            ?? outsideDevelopers.find(dev => dev.id === selectedId);
+        ?? outsideDevelopers.find(dev => dev.id === selectedId);
 
     const selected = selectedProject ?? selectedDeveloper;
 
@@ -198,9 +198,10 @@ export default function DashboardWorkspace({
 
             {selectedDeveloper && (
 
-                <DeveloperProfile
-                    key={`developer-${selectedDeveloper.id}`}
+                <DeveloperWorkspace
+                    key={selectedDeveloper.id}
                     developer={selectedDeveloper}
+                    currentUserId={user.id}
                 />
 
             )}
